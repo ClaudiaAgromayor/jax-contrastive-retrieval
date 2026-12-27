@@ -1,4 +1,4 @@
-"""Plots vector_forms.json (written by vector_forms_cell.py) into vector_forms.png."""
+"""Plots results/vector_forms.json (written by src/compare_vectors.py) into results/vector_forms.png."""
 import json
 from pathlib import Path
 
@@ -7,7 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-HERE = Path(__file__).parent
+RESULTS_DIR = Path(__file__).parent.parent / "results"
 INK, MUTED, GRID, BASE, ACCENT = "#1a1a19", "#6b6a63", "#e6e5e0", "#a9a89f", "#2a78d6"
 HIGHLIGHT = "binary + int8 rescoring"
 LABELS = {
@@ -21,7 +21,7 @@ LABELS = {
     "sparse BM25": "Sparse BM25",
 }
 
-results = json.loads((HERE / "vector_forms.json").read_text())
+results = json.loads((RESULTS_DIR / "vector_forms.json").read_text())
 names = sorted(LABELS, key=lambda n: (results[n]["recall@10"], -results[n]["bytes_per_doc"]))
 rows = range(len(names))
 recall = [results[n]["recall@10"] for n in names]
@@ -62,4 +62,4 @@ fig.text(0.02, 0.945, "A 32× smaller search index keeps almost all the retrieva
 fig.text(0.02, 0.9, "FiQA test set, 648 queries, 57,638 documents, one seed. Same fine-tuned encoder (BM25 uses none).",
          fontsize=10, color=MUTED)
 fig.subplots_adjust(left=0.22, right=0.98, top=0.82, bottom=0.03)
-fig.savefig(HERE / "vector_forms.png", dpi=200)
+fig.savefig(RESULTS_DIR / "vector_forms.png", dpi=200)

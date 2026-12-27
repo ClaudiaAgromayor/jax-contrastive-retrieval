@@ -1,5 +1,5 @@
-# New cell for the Kaggle notebook. Run first every cell up to "Training" (not the ablations).
 # Compares ways of representing the same texts: compact, sparse, hybrid and multi-vector.
+# Notebook cell: needs the cells of train.py above it.
 import scipy.sparse as sp
 from sklearn.feature_extraction.text import CountVectorizer
 
@@ -115,6 +115,6 @@ for n, row in enumerate(dense):
 tokens_per_doc = D_mask.sum(1).mean()
 report("multi-vector rerank", colbert, int(tokens_per_doc * 384 * 4))
 
-# Save the numbers; plot_vector_forms.py draws them
+# Save the numbers; plots/plot_vectors.py draws them
 with open("vector_forms.json", "w") as f:
     json.dump(results, f, indent=2)

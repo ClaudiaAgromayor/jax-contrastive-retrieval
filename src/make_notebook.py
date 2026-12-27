@@ -1,10 +1,12 @@
-"""Turns train.py (cells marked with # %%) into kaggle_notebook.ipynb."""
+"""Turns train.py (cells marked with # %%) and compare_vectors.py into notebook.ipynb."""
 import json
 import re
 from pathlib import Path
 
 here = Path(__file__).parent
 source = (here / "train.py").read_text(encoding="utf-8")
+source += "\n# %% [markdown]\n# ## Vector representations\n\n# %%\n"
+source += (here / "compare_vectors.py").read_text(encoding="utf-8")
 cells = []
 for marker, body in re.findall(r"^# %%( \[markdown\])?\n(.*?)(?=^# %%|\Z)", source, re.S | re.M):
     body = body.strip()
@@ -17,5 +19,5 @@ for marker, body in re.findall(r"^# %%( \[markdown\])?\n(.*?)(?=^# %%|\Z)", sour
 
 notebook = {"cells": cells, "nbformat": 4, "nbformat_minor": 5,
             "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}}}
-(here / "kaggle_notebook.ipynb").write_text(json.dumps(notebook, indent=1), encoding="utf-8")
+(here.parent / "notebook.ipynb").write_text(json.dumps(notebook, indent=1), encoding="utf-8")
 print(len(cells), "cells")

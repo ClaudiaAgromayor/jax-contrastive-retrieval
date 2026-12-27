@@ -1,0 +1,11 @@
+jax[cuda12]
+optax
+numpy
+scipy
+scikit-learn
+matplotlib
+datasets
+huggingface_hub
+safetensors
+transformers
+torch

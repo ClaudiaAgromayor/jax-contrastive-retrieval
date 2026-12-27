@@ -3,7 +3,7 @@
 # Contrastive fine-tuning of all-MiniLM-L6-v2 for financial question retrieval (BeIR/FiQA),
 # with hard-negative mining, a Matryoshka loss for compact embeddings, and an ablation table.
 #
-# Kaggle settings: Accelerator = **GPU T4 x2**, Internet = **On**. Then "Save Version" > "Save & Run All".
+# Run all cells on a GPU. The model and the data are downloaded from Hugging Face.
 
 # %%
 import json, random, time
@@ -25,7 +25,7 @@ DIMS = (384, 128, 64)  # full and truncated embedding sizes
 N_LAYERS, N_HEADS = 6, 12
 
 print(jax.devices())
-assert jax.default_backend() == "gpu", "Turn on the GPU in the Kaggle session settings"
+assert jax.default_backend() == "gpu", "This notebook needs a GPU"
 
 # %% [markdown]
 # ## Data

@@ -1,4 +1,4 @@
-# Paste this as a new cell at the end of the Kaggle notebook (after "Run All", same session).
+# Optional notebook cell: add it at the end of notebook.ipynb and run it in the same session.
 import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
 

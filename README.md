@@ -1,31 +1,17 @@
 # Contrastive fine-tuning of text embeddings in JAX
 
-all-MiniLM-L6-v2 fine-tuned for financial question retrieval (BeIR/FiQA, 57,638 documents), with a BERT encoder written in JAX, in-batch InfoNCE, hard-negative mining and a Matryoshka loss. The same embeddings are then compared as quantised, binary, hybrid and multi-vector representations. Run on a Kaggle GPU: see `kaggle_notebook.ipynb`.
+all-MiniLM-L6-v2, with a BERT encoder written from scratch in JAX, fine-tuned to retrieve answers to financial questions (BeIR/FiQA, 57,638 documents).
 
-## Vector representations: quality against memory
+- **Retrieval:** Recall@10 rises from 0.441 to 0.490 with in-batch InfoNCE, hard-negative mining and a Matryoshka loss.
+- **Compression:** binary search with int8 rescoring keeps 0.485 with a 32× smaller in-memory index.
 
-![Recall@10 and bytes per document for eight ways of representing the same texts](vector_forms.png)
+## Run it
 
-| Representation | Recall@10 | MRR@10 | nDCG@10 | Bytes per document |
-|---|---|---|---|---|
-| Multi-vector rerank (MaxSim over the dense top 100) | 0.503 | 0.523 | 0.438 | 217,136 |
-| Dense float32, 384d | 0.490 | 0.493 | 0.416 | 1,536 |
-| int8, 384d | 0.490 | 0.493 | 0.416 | 384 |
-| **Binary + int8 rescoring** | **0.485** | **0.493** | **0.414** | **48** in memory, 384 on disk |
-| Hybrid dense + BM25 (reciprocal rank fusion) | 0.454 | 0.444 | 0.372 | 2,181 |
-| Binary (1 bit), 384d | 0.416 | 0.392 | 0.331 | 48 |
-| Dense float32, 64d (Matryoshka) | 0.345 | 0.356 | 0.285 | 256 |
-| Sparse BM25 | 0.296 | 0.293 | 0.235 | 645 |
-
-- **Quantisation beats truncation.** int8 loses nothing at this precision. A 48-byte binary code with rescoring reaches 0.485, while a 256-byte truncated vector reaches 0.345.
-- **Hybrid search did not help here.** BM25 is much weaker than the fine-tuned encoder on these queries, and equal-weight fusion pulls the ranking down.
-- **Multi-vector reranking gains 0.013** at about 140 times the memory of float32. The encoder was not trained for MaxSim, and one seed cannot separate a gap this small from noise.
-
-`vector_forms_cell.py` produces the numbers (`vector_forms.json`) and `plot_vector_forms.py` draws the chart.
+Import `notebook.ipynb` and run it on a GPU. Dependencies are listed in `requirements.txt`.
 
 ## Training ablations (test set, 648 queries, one seed)
 
-![Recall@10 and nDCG@10 by embedding size](results.png)
+![Recall@10 and nDCG@10 by embedding size](results/ablations.png)
 
 | Model | Dim | Recall@10 | MRR@10 | nDCG@10 |
 |---|---|---|---|---|
@@ -48,15 +34,37 @@ all-MiniLM-L6-v2 fine-tuned for financial question retrieval (BeIR/FiQA, 57,638 
 
 ## Is the relevant document ranked first?
 
-![Margin between the best relevant and the best non-relevant document](margin.png)
+![Margin between the best relevant and the best non-relevant document](results/margin.png)
 
-Each histogram shows, per test query, the similarity of the best relevant document minus that of the best non-relevant one. Right of zero means a relevant document comes first: 35% of queries before fine-tuning and 40% after (final model, retrained for this plot). `latent_cell.py` produces it.
+Each histogram shows, per test query, the similarity of the best relevant document minus that of the best non-relevant one. Right of zero means a relevant document comes first: 35% of queries before fine-tuning and 40% after (final model, retrained for this plot). `src/similarity_analysis.py` produces it.
 
-## Run it
+## Vector representations: quality against memory
 
-1. Import `kaggle_notebook.ipynb` in Kaggle.
-2. Set Accelerator to **GPU T4 x2** and turn Internet on.
-3. Run all cells. The notebook first checks that the JAX encoder matches the PyTorch model.
-4. For the representation comparison, run the cells up to Training, then `vector_forms_cell.py` in a new cell.
+![Recall@10 and bytes per document for eight ways of representing the same texts](results/vector_forms.png)
 
-`train.py` is the source of the notebook (`python make_notebook.py` rebuilds it).
+| Representation | Recall@10 | MRR@10 | nDCG@10 | Bytes per document |
+|---|---|---|---|---|
+| Multi-vector rerank (MaxSim over the dense top 100) | 0.503 | 0.523 | 0.438 | 217,136 |
+| Dense float32, 384d | 0.490 | 0.493 | 0.416 | 1,536 |
+| int8, 384d | 0.490 | 0.493 | 0.416 | 384 |
+| **Binary + int8 rescoring** | **0.485** | **0.493** | **0.414** | **48** in memory, 384 on disk |
+| Hybrid dense + BM25 (reciprocal rank fusion) | 0.454 | 0.444 | 0.372 | 2,181 |
+| Binary (1 bit), 384d | 0.416 | 0.392 | 0.331 | 48 |
+| Dense float32, 64d (Matryoshka) | 0.345 | 0.356 | 0.285 | 256 |
+| Sparse BM25 | 0.296 | 0.293 | 0.235 | 645 |
+
+- **Quantisation beats truncation.** int8 loses nothing at this precision. A 48-byte binary code with rescoring reaches 0.485, while a 256-byte truncated vector reaches 0.345.
+- **Hybrid search did not help here.** BM25 is much weaker than the fine-tuned encoder on these queries, and equal-weight fusion pulls the ranking down.
+- **Multi-vector reranking gains 0.013** at about 140 times the memory of float32. The encoder was not trained for MaxSim, and one seed cannot separate a gap this small from noise.
+
+## Repository
+
+| Path | Content |
+|---|---|
+| `notebook.ipynb` | Full experiment, ready to run |
+| `src/train.py` | Data, JAX encoder, training and ablations |
+| `src/compare_vectors.py` | Quantised, binary, sparse, hybrid and multi-vector retrieval |
+| `src/similarity_analysis.py` | Similarity margin analysis |
+| `src/make_notebook.py` | Rebuilds the notebook from `src/` |
+| `plots/` | Scripts that draw the charts |
+| `results/` | Charts and numbers |

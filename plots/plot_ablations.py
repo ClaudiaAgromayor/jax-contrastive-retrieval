@@ -1,4 +1,4 @@
-"""Plots the test-set ablation results (numbers from the Kaggle run) into results.png."""
+"""Plots the test-set ablation results into results/ablations.png."""
 from pathlib import Path
 
 import matplotlib
@@ -27,4 +27,4 @@ for col, (ax, title) in enumerate(zip(axes, ["Recall@10", "nDCG@10"])):
 fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False, fontsize=9)
 fig.suptitle("FiQA test set (648 queries, one seed)")
 fig.tight_layout(rect=(0, 0.07, 1, 1))
-fig.savefig(Path(__file__).parent / "results.png", dpi=160)
+fig.savefig(Path(__file__).parent.parent / "results" / "ablations.png", dpi=160)
