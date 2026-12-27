@@ -1,0 +1,10 @@
+{
+  "dense float32 (384)": {"recall@10": 0.490, "mrr@10": 0.493, "ndcg@10": 0.416, "bytes_per_doc": 1536},
+  "dense float32 (64)": {"recall@10": 0.345, "mrr@10": 0.356, "ndcg@10": 0.285, "bytes_per_doc": 256},
+  "int8 (384)": {"recall@10": 0.490, "mrr@10": 0.493, "ndcg@10": 0.416, "bytes_per_doc": 384},
+  "binary, 1 bit (384)": {"recall@10": 0.416, "mrr@10": 0.392, "ndcg@10": 0.331, "bytes_per_doc": 48},
+  "binary + int8 rescoring": {"recall@10": 0.485, "mrr@10": 0.493, "ndcg@10": 0.414, "bytes_per_doc": 48},
+  "sparse BM25": {"recall@10": 0.296, "mrr@10": 0.293, "ndcg@10": 0.235, "bytes_per_doc": 645},
+  "hybrid dense + BM25": {"recall@10": 0.454, "mrr@10": 0.444, "ndcg@10": 0.372, "bytes_per_doc": 2181},
+  "multi-vector rerank": {"recall@10": 0.503, "mrr@10": 0.523, "ndcg@10": 0.438, "bytes_per_doc": 217136}
+}
